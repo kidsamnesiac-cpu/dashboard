@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ホームダッシュボード</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;400;700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --border: rgba(255,255,255,0.07);
+    --text: #e6edf3;
+    --text-muted: #7d8590;
+    --accent: #58a6ff;
+    --accent2: #79c0ff;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --orange: #f0883e;
+    --red: #f85149;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    height: 100vh; width: 100vw;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+  }
+  .left-panel {
+    display: flex; flex-direction: column;
+    padding: 28px 24px;
+    border-right: 1px solid var(--border);
+    background: linear-gradient(180deg, #0d1117 0%, #111827 100%);
+    gap: 24px;
+  }
+  .clock-section { text-align: center; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .clock-time { font-family: 'DM Mono', monospace; font-size: 68px; font-weight: 300; letter-spacing: -2px; line-height: 1; text-shadow: 0 0 40px rgba(88,166,255,0.15); }
+  .clock-time .colon { animation: blink 1s step-end infinite; color: var(--accent); }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  .clock-date { margin-top: 8px; font-size: 13px; color: var(--text-muted); }
+  .clock-weekday { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.15em; color: var(--accent); background: rgba(88,166,255,0.1); padding: 3px 10px; border-radius: 20px; }
+  .weather-section { flex: 1; }
+  .section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .weather-main { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .weather-icon { font-size: 48px; line-height: 1; }
+  .weather-temp { font-family: 'DM Mono', monospace; font-size: 42px; font-weight: 300; line-height: 1; }
+  .weather-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .weather-details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .weather-detail-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .weather-detail-label { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+  .weather-detail-value { font-family: 'DM Mono', monospace; font-size: 16px; margin-top: 2px; }
+  .forecast-list { display: flex; flex-direction: column; gap: 6px; }
+  .forecast-item { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .forecast-day { width: 28px; color: var(--text-muted); font-size: 11px; }
+  .forecast-icon { font-size: 16px; width: 24px; text-align: center; }
+  .forecast-desc { flex: 1; color: var(--text-muted); font-size: 11px; }
+  .forecast-temps { font-family: 'DM Mono', monospace; font-size: 12px; }
+  .forecast-temps .high { color: var(--orange); }
+  .forecast-temps .low { color: var(--accent); }
+  .right-panel { display: flex; flex-direction: column; padding: 28px 28px 20px; overflow: hidden; }
+  .calendar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .calendar-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .calendar-title span { color: var(--accent); }
+  .calendar-nav { display: flex; gap: 8px; }
+  .nav-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .nav-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--accent); }
+  .calendar-grid { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; }
+  .weekday { text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--text-muted); padding: 4px 0; }
+  .weekday.sun { color: var(--red); }
+  .weekday.sat { color: var(--accent); }
+  .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; flex: 1; }
+  .day-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px; min-height: 0; overflow: hidden; transition: border-color 0.2s; }
+  .day-cell.other-month { opacity: 0.3; }
+  .day-cell.today { border-color: var(--accent); background: rgba(88,166,255,0.08); }
+  .day-cell.today .day-number { color: var(--accent); font-weight: 700; }
+  .day-cell.sunday .day-number { color: var(--red); }
+  .day-cell.saturday .day-number { color: var(--accent2); }
+  .day-number { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text-muted); line-height: 1; margin-bottom: 3px; }
+  .day-events { display: flex; flex-direction: column; gap: 2px; }
+  .event-chip { font-size: 9px; padding: 2px 5px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+  .event-chip.color-1 { background: rgba(63,185,80,0.25); color: var(--green); }
+  .event-chip.color-2 { background: rgba(88,166,255,0.25); color: var(--accent2); }
+  .event-chip.color-3 { background: rgba(248,81,73,0.25); color: var(--red); }
+  .event-chip.color-4 { background: rgba(210,153,34,0.25); color: var(--yellow); }
+  .event-chip.color-5 { background: rgba(240,136,62,0.25); color: var(--orange); }
+  .event-chip.color-6 { background: rgba(121,192,255,0.25); color: var(--accent); }
+  .event-chip.color-0 { background: rgba(125,133,144,0.25); color: var(--text-muted); }
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<div class="left-panel">
+  <div class="clock-section">
+    <div class="clock-time">
+      <span id="clock-h">--</span><span class="colon">:</span><span id="clock-m">--</span>
+    </div>
+    <div class="clock-date" id="clock-date">----年--月--日</div>
+    <div class="clock-weekday" id="clock-weekday">---曜日</div>
+  </div>
+
+  <div class="weather-section">
+    <div class="section-label">富山の天気</div>
+    <div class="weather-main">
+      <div class="weather-icon" id="weather-icon">⏳</div>
+      <div>
+        <div class="weather-temp"><span id="weather-temp">--</span>°</div>
+        <div class="weather-desc" id="weather-desc">取得中...</div>
+      </div>
+    </div>
+    <div class="weather-details">
+      <div class="weather-detail-item">
+        <div class="weather-detail-label">体感</div>
+        <div class="weather-detail-value"><span id="weather-feel">--</span>°</div>
+      </div>
+      <div class="weather-detail-item">
+        <div class="weather-detail-label">湿度</div>
+        <div class="weather-detail-value"><span id="weather-humid">--</span>%</div>
+      </div>
+      <div class="weather-detail-item">
+        <div class="weather-detail-label">風速</div>
+        <div class="weather-detail-value"><span id="weather-wind">--</span><small style="font-size:10px">m/s</small></div>
+      </div>
+      <div class="weather-detail-item">
+        <div class="weather-detail-label">降水量</div>
+        <div class="weather-detail-value"><span id="weather-rain">--</span><small style="font-size:10px">mm</small></div>
+      </div>
+    </div>
+    <div class="section-label">3日間予報</div>
+    <div class="forecast-list" id="forecast-list">
+      <div style="color:var(--text-muted);font-size:12px">取得中...</div>
+    </div>
+  </div>
+</div>
+
+<div class="right-panel">
+  <div class="calendar-header">
+    <div class="calendar-title" id="cal-title">---- <span>--</span>月</div>
+    <div class="calendar-nav">
+      <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+      <button class="nav-btn" onclick="changeMonth(0)">今月</button>
+      <button class="nav-btn" onclick="changeMonth(1)">›</button>
+    </div>
+  </div>
+  <div class="calendar-grid">
+    <div class="weekdays">
+      <div class="weekday sun">日</div>
+      <div class="weekday">月</div>
+      <div class="weekday">火</div>
+      <div class="weekday">水</div>
+      <div class="weekday">木</div>
+      <div class="weekday">金</div>
+      <div class="weekday sat">土</div>
+    </div>
+    <div class="days-grid" id="days-grid"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// ★ GASをWebアプリとして公開したURLをここに入れてください
+// ============================================================
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzm6spcT1mE5NY26v8bQRtpbwZQT8HQQJon3m4_eE7bZLt7I1APUlohPmcrdMBqgnHtew/exec';
+// ============================================================
+
+const WMO = {
+  0:['☀️','快晴'],1:['🌤','晴れ'],2:['⛅','曇りがち'],3:['☁️','曇り'],
+  45:['🌫','霧'],48:['🌫','霧氷'],
+  51:['🌦','霧雨'],53:['🌦','霧雨'],55:['🌧','強い霧雨'],
+  61:['🌧','小雨'],63:['🌧','雨'],65:['🌧','強雨'],
+  71:['🌨','小雪'],73:['❄️','雪'],75:['❄️','大雪'],
+  80:['🌦','にわか雨'],81:['🌧','にわか雨'],82:['⛈','激しい雨'],
+  95:['⛈','雷雨'],96:['⛈','雷雨'],99:['⛈','激しい雷雨'],
+};
+const DOW = ['日','月','火','水','木','金','土'];
+let currentYear = new Date().getFullYear();
+let currentMonth = new Date().getMonth();
+let allEvents = {};
+
+// 時計
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock-h').textContent = String(now.getHours()).padStart(2,'0');
+  document.getElementById('clock-m').textContent = String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('clock-date').textContent = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
+  document.getElementById('clock-weekday').textContent = DOW[now.getDay()] + '曜日';
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// 天気
+async function fetchWeather() {
+  try {
+    const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=36.6953&longitude=137.2113&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=4');
+    const data = await res.json();
+    const cur = data.current;
+    const daily = data.daily;
+    const wmo = WMO[cur.weather_code] || ['🌡','不明'];
+    document.getElementById('weather-icon').textContent = wmo[0];
+    document.getElementById('weather-temp').textContent = Math.round(cur.temperature_2m);
+    document.getElementById('weather-desc').textContent = wmo[1];
+    document.getElementById('weather-feel').textContent = Math.round(cur.apparent_temperature);
+    document.getElementById('weather-humid').textContent = cur.relative_humidity_2m;
+    document.getElementById('weather-wind').textContent = Math.round(cur.wind_speed_10m / 3.6 * 10) / 10;
+    document.getElementById('weather-rain').textContent = cur.precipitation.toFixed(1);
+    const forecastEl = document.getElementById('forecast-list');
+    forecastEl.innerHTML = '';
+    for (let i = 1; i <= 3; i++) {
+      const d = new Date(daily.time[i]);
+      const fw = WMO[daily.weather_code[i]] || ['🌡',''];
+      const item = document.createElement('div');
+      item.className = 'forecast-item';
+      item.innerHTML = `<span class="forecast-day">${DOW[d.getDay()]}曜</span><span class="forecast-icon">${fw[0]}</span><span class="forecast-desc">${fw[1]}</span><span class="forecast-temps"><span class="high">${Math.round(daily.temperature_2m_max[i])}°</span><span style="color:var(--text-muted)"> / </span><span class="low">${Math.round(daily.temperature_2m_min[i])}°</span></span>`;
+      forecastEl.appendChild(item);
+    }
+  } catch(e) { document.getElementById('weather-desc').textContent = '取得失敗'; }
+}
+fetchWeather();
+setInterval(fetchWeather, 10 * 60 * 1000);
+
+// カレンダー
+function changeMonth(dir) {
+  if (dir === 0) { currentYear = new Date().getFullYear(); currentMonth = new Date().getMonth(); }
+  else {
+    currentMonth += dir;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    if (currentMonth < 0)  { currentMonth = 11; currentYear--; }
+  }
+  renderCalendar(); fetchEvents();
+}
+
+function renderCalendar() {
+  document.getElementById('cal-title').innerHTML = `${currentYear} <span>${currentMonth + 1}</span>月`;
+  const grid = document.getElementById('days-grid');
+  grid.innerHTML = '';
+  const today = new Date();
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const daysInPrev = new Date(currentYear, currentMonth, 0).getDate();
+  const total = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+  for (let i = 0; i < total; i++) {
+    let day, month, year, isOther = false;
+    if (i < firstDay) {
+      day = daysInPrev - firstDay + i + 1; month = currentMonth - 1; year = currentYear;
+      if (month < 0) { month = 11; year--; } isOther = true;
+    } else if (i >= firstDay + daysInMonth) {
+      day = i - firstDay - daysInMonth + 1; month = currentMonth + 1; year = currentYear;
+      if (month > 11) { month = 0; year++; } isOther = true;
+    } else { day = i - firstDay + 1; month = currentMonth; year = currentYear; }
+    const dow = new Date(year, month, day).getDay();
+    const cell = document.createElement('div');
+    cell.className = 'day-cell';
+    if (isOther) cell.classList.add('other-month');
+    if (dow === 0) cell.classList.add('sunday');
+    if (dow === 6) cell.classList.add('saturday');
+    if (!isOther && day === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear())
+      cell.classList.add('today');
+    const dateKey = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    cell.innerHTML = `<div class="day-number">${day}</div><div class="day-events" id="ev-${dateKey}"></div>`;
+    grid.appendChild(cell);
+  }
+  renderEvents();
+}
+
+function renderEvents() {
+  document.querySelectorAll('.day-events').forEach(el => el.innerHTML = '');
+  Object.entries(allEvents).forEach(([dateKey, events]) => {
+    const container = document.getElementById(`ev-${dateKey}`);
+    if (!container) return;
+    events.slice(0, 3).forEach(ev => {
+      const chip = document.createElement('div');
+      chip.className = `event-chip color-${ev.color || 0}`;
+      chip.textContent = ev.summary || '(無題)';
+      container.appendChild(chip);
+    });
+    if (events.length > 3) {
+      const more = document.createElement('div');
+      more.style.cssText = 'font-size:9px;color:var(--text-muted);padding:1px 5px;';
+      more.textContent = `+${events.length - 3}件`;
+      container.appendChild(more);
+    }
+  });
+}
+
+async function fetchEvents() {
+  if (GAS_URL === 'YOUR_GAS_WEB_APP_URL_HERE') return;
+  try {
+    const res = await fetch(`${GAS_URL}?year=${currentYear}&month=${currentMonth + 1}`);
+    const data = await res.json();
+    if (data.error) { console.error(data.error); return; }
+    allEvents = {};
+    (data.events || []).forEach(ev => {
+      if (!allEvents[ev.date]) allEvents[ev.date] = [];
+      allEvents[ev.date].push(ev);
+    });
+    renderEvents();
+  } catch(e) { console.error('GAS fetch error:', e); }
+}
+
+renderCalendar();
+fetchEvents();
+setInterval(fetchEvents, 60 * 60 * 1000);
+setInterval(() => {
+  const now = new Date();
+  if (now.getHours() === 0 && now.getMinutes() === 0) { renderCalendar(); fetchEvents(); }
+}, 60 * 1000);
+</script>
+</body>
+</html>
